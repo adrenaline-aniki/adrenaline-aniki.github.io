@@ -4,104 +4,152 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>adrenaline-aniki のアプリ</title>
-<meta name="description" content="推し活のための小さなアプリ「推しシリーズ」と、タスクを撃ち抜くTODOアプリ「Kill the Tasks」を作っています。">
+<meta name="description" content="個人でアプリを作っています。つみびと、60秒モノ乱闘、Kill the Tasks、OshiClock、OshiBattery。">
+<meta property="og:title" content="adrenaline-aniki のアプリ">
+<meta property="og:description" content="身のまわりの物も、やることも、推しも。毎日をちょっと遊びにするアプリを、個人で作っています。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://adrenaline-aniki.github.io/">
+<meta property="og:image" content="https://adrenaline-aniki.github.io/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg: #fbf7fa; --card: #ffffff; --ink: #2b2433; --sub: #6a5c7e; --line: #ece4ef;
-    --pink: #ff6b9e; --purple: #9e5cf5; --red: #ff3b45;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #121016; --card: #1c1922; --ink: #f2eef6; --sub: #a99cbb; --line: #2c2734; }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
-    line-height: 1.7;
-  }
-  main { max-width: 760px; margin: 0 auto; padding: 56px 16px 64px; }
-  header h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: .02em; }
-  header p { margin: 0; color: var(--sub); }
-  h2 { font-size: 14px; letter-spacing: .2em; color: var(--sub); margin: 44px 0 14px; }
-  .apps { display: grid; gap: 14px; }
-  .app {
-    display: flex; gap: 16px; align-items: flex-start; padding: 18px;
-    background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-  }
-  .app img { width: 72px; height: 72px; border-radius: 17px; flex: none; }
-  .app h3 { margin: 0; font-size: 18px; }
-  .app .platform { font-size: 12px; color: var(--sub); }
-  .app p { margin: 6px 0 10px; font-size: 14px; color: var(--sub); }
-  .links { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; }
-  .links a { color: var(--purple); text-decoration: none; font-weight: 600; }
-  .links a:hover { text-decoration: underline; }
-  .store {
-    display: inline-block; padding: 4px 12px; border-radius: 999px; color: #fff !important;
-    background: linear-gradient(90deg, var(--pink), var(--purple));
-  }
-  .soon { font-size: 12px; font-weight: 700; color: var(--red); }
-  footer { margin-top: 52px; font-size: 12px; color: var(--sub); }
-  footer a { color: inherit; }
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#ffd21f;color:#17130c;font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Dela Gothic One","Hiragino Sans",sans-serif;font-weight:400;line-height:1.2;margin:0}
+p{margin:0}img{display:block;max-width:100%}
+a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.band{padding:clamp(40px,6vw,84px) max(5vw,20px)}
+
+.hero{display:grid;place-items:center;min-height:min(92vh,760px);background:#ffd21f}
+.card{width:min(100%,820px);background:#fff;padding:clamp(24px,5vw,52px);border-radius:6px;box-shadow:14px 14px 0 #17130c;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 36px;transform:rotate(-1.2deg)}
+.card h1{font-size:clamp(29px,6vw,54px)}
+.card .who{font-weight:600;margin-top:6px}
+.card .lead{margin-top:18px;max-width:27em}
+.qr{width:148px;text-align:center;font-size:13px;line-height:1.5}
+.qr img{width:148px;height:148px;margin-bottom:6px}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px;border-top:2px solid #17130c;padding-top:22px}
+.icons{display:flex;gap:12px}
+.icons a{border-radius:23%}
+.icons img{width:52px;height:52px;border-radius:23%}
+.act{display:flex;flex-wrap:wrap;gap:10px}
+
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px solid currentColor;border-radius:999px;background:none;color:inherit;font:600 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.btn.main{background:var(--btn,#17130c);border-color:var(--btn,#17130c);color:var(--on,#fff)}
+
+.app{background:var(--bg);color:var(--ink)}
+.in{max-width:1040px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:clamp(28px,6vw,88px);align-items:center}
+.app:nth-of-type(even) .shot{order:-1}
+.app:nth-of-type(even) .in{grid-template-columns:minmax(0,340px) minmax(0,1fr)}
+.name{display:flex;align-items:center;gap:14px;font-weight:700;font-size:18px;line-height:1.4}
+.name img{width:64px;height:64px;border-radius:23%}
+.name small{display:block;font-weight:400;font-size:14px}
+.app h2{font-size:clamp(30px,5vw,50px);margin:22px 0 16px;text-wrap:balance;word-break:auto-phrase}
+.app .txt{max-width:32em}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:26px;font-size:14px}
+.go a:not(.btn){display:inline-flex;align-items:center;min-height:44px}
+.shot img{height:clamp(420px,56vw,580px);width:auto;margin:auto;border-radius:30px;box-shadow:0 0 0 6px #17130c}
+.wide .in,.app.wide:nth-of-type(even) .in{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.app.wide .shot{order:0}
+.wide .shot img{height:auto;width:100%;border-radius:12px;box-shadow:none}
+
+footer{background:#17130c;color:#fff}
+footer .in2{max-width:1040px;margin:auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}
+footer a{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+@media(max-width:720px){
+ .card{grid-template-columns:minmax(0,1fr);box-shadow:8px 8px 0 #17130c}
+ .qr{display:grid;grid-template-columns:112px 1fr;gap:14px;align-items:center;text-align:left;width:auto}
+ .qr img{width:112px;height:112px;margin:0}
+ .icons img{width:46px;height:46px}.icons{gap:9px}
+ .in,.app:nth-of-type(even) .in,.wide .in,.app.wide:nth-of-type(even) .in{grid-template-columns:minmax(0,1fr)}
+ .app:nth-of-type(even) .shot{order:0}
+ .shot img{height:460px}
+}
 </style>
 </head>
 <body>
+<header class="hero band">
+  <div class="card">
+    <div>
+      <h1>adrenaline-<wbr>aniki</h1>
+      <p class="who">Hiroki Kikuchi</p>
+      <p class="lead">身のまわりの物も、やることも、推しも。毎日をちょっと遊びにするアプリを、個人で作っています。</p>
+    </div>
+    <div class="qr"><img src="img/qr.svg" alt="このページのQRコード" width="148" height="148"><span>このページのQR</span></div>
+    <div class="row">
+      <nav class="icons" aria-label="アプリ一覧">
+        <a href="#tsumibito"><img src="img/tsumibito.jpg" alt="つみびと"></a>
+        <a href="#monoranto"><img src="img/monoranto.jpg" alt="60秒モノ乱闘"></a>
+        <a href="#killthetasks"><img src="img/killthetasks.jpg" alt="Kill the Tasks"></a>
+        <a href="#oshiclock"><img src="img/oshiclock.jpg" alt="OshiClock"></a>
+        <a href="#oshibattery"><img src="img/oshibattery.png" alt="OshiBattery"></a>
+      </nav>
+      <div class="act">
+        <a class="btn" href="mailto:zenchang007@gmail.com">メール</a>
+        <button class="btn main" id="share" type="button">この名刺を送る</button>
+      </div>
+    </div>
+  </div>
+</header>
+
 <main>
-  <header>
-    <h1>adrenaline-aniki</h1>
-    <p>個人でアプリを作っています。毎日見る画面を、ちょっと楽しく。</p>
-  </header>
+<section class="app band" id="tsumibito" style="--bg:#e9d6a8;--ink:#2a1a0c;--btn:#b3201b">
+  <div class="in"><div>
+    <div class="name"><img src="img/tsumibito.jpg" alt=""><div>つみびと<small>iPhone／ゲーム</small></div></div>
+    <h2>崩した人が、罪人。</h2>
+    <p class="txt">まわりの物を撮ると、切り抜かれて「証拠品」に。順番に積んで、崩した人には罪状と懸賞金つきの手配書が出ます。1台のiPhoneを回して、2〜8人で。</p>
+    <div class="go"><a class="btn main" href="https://apps.apple.com/jp/app/id6846629908">App Storeで見る</a><a href="https://adrenaline-aniki.github.io/tsumibito/">サポート</a><a href="https://adrenaline-aniki.github.io/tsumibito/privacy.html">プライバシーポリシー</a></div>
+  </div><div class="shot"><img src="img/tsumibito_shot.jpg" alt="つみびとの手配書の画面"></div></div>
+</section>
 
-  <h2>推しシリーズ</h2>
-  <div class="apps">
-    <div class="app">
-      <img src="img/oshiclock.png" alt="OshiClock のアイコン">
-      <div>
-        <h3>OshiClock - 推し時計とカウントダウン</h3>
-        <div class="platform">iPhone・iPad</div>
-        <p>好きな写真で、ホーム画面・ロック画面の時計と「あと何日」のカウントダウン。アイドルも、アニメのキャラも、うちの子も、家族や部活のみんなも。</p>
-        <div class="links">
-          <a class="store" href="https://apps.apple.com/jp/app/id6822322045">App Store</a>
-          <a href="https://adrenaline-aniki.github.io/oshibattery/oshiclock/">サポート</a>
-          <a href="https://adrenaline-aniki.github.io/oshibattery/oshiclock/privacy.html">プライバシーポリシー</a>
-        </div>
-      </div>
-    </div>
-    <div class="app">
-      <img src="img/oshibattery.png" alt="OshiBattery のアイコン">
-      <div>
-        <h3>OshiBattery</h3>
-        <div class="platform">Mac</div>
-        <p>Magic Keyboard・Mouse の電池残量を、推しの画像の上にいつも表示。少なくなったらお知らせします。</p>
-        <div class="links">
-          <a class="store" href="https://apps.apple.com/jp/app/id6816625257">Mac App Store</a>
-          <a href="https://adrenaline-aniki.github.io/oshibattery/">サポート</a>
-          <a href="https://adrenaline-aniki.github.io/oshibattery/privacy.html">プライバシーポリシー</a>
-        </div>
-      </div>
-    </div>
-  </div>
+<section class="app band" id="monoranto" style="--bg:#1f1a3d;--ink:#fff;--btn:#ffd21f;--on:#17130c">
+  <div class="in"><div>
+    <div class="name"><img src="img/monoranto.jpg" alt=""><div>60秒モノ乱闘<small>iPhone／ゲーム</small></div></div>
+    <h2>そのへんの物、集めて戦え。</h2>
+    <p class="txt">お題が出たら、60秒で物を取ってくる。撮ったマグカップや消しゴムがドット絵のモンスターになって、全員いっせいに乱闘します。最後の1体になったら優勝。</p>
+    <div class="go"><a class="btn main" href="https://apps.apple.com/jp/app/id6846558310">App Storeで見る</a><a href="https://adrenaline-aniki.github.io/monoranto/">サポート</a><a href="https://adrenaline-aniki.github.io/monoranto/privacy.html">プライバシーポリシー</a></div>
+  </div><div class="shot"><img src="img/monoranto_shot.jpg" alt="60秒モノ乱闘の対戦画面"></div></div>
+</section>
 
-  <h2>ほかのアプリ</h2>
-  <div class="apps">
-    <div class="app">
-      <img src="img/killthetasks.png" alt="Kill the Tasks のアイコン">
-      <div>
-        <h3>Kill the Tasks</h3>
-        <div class="platform">iPhone・iPad・Mac</div>
-        <p>終わったタスクは、木の看板にして撃ち抜く。8種類の武器で、やることリストを木っ端みじんにするTODOアプリ。</p>
-        <div class="links">
-          <span class="soon">近日公開</span>
-          <a href="https://adrenaline-aniki.github.io/killthetasks/">サポート</a>
-          <a href="https://adrenaline-aniki.github.io/killthetasks/privacy.html">プライバシーポリシー</a>
-        </div>
-      </div>
-    </div>
-  </div>
+<section class="app band" id="killthetasks" style="--bg:#d3222c;--ink:#fff;--btn:#fff;--on:#a3121b">
+  <div class="in"><div>
+    <div class="name"><img src="img/killthetasks.jpg" alt=""><div>Kill the Tasks<small>iPhone／仕事効率化</small></div></div>
+    <h2>やることは、撃ち抜いて終わらせる。</h2>
+    <p class="txt">終わったタスクが、木の看板になって目の前に。ハンドガン、刀、手裏剣など8種類の武器で粉々にするTODOアプリです。</p>
+    <div class="go"><a class="btn main" href="https://apps.apple.com/jp/app/id6827477504">App Storeで見る</a><a href="https://adrenaline-aniki.github.io/killthetasks/">サポート</a><a href="https://adrenaline-aniki.github.io/killthetasks/privacy.html">プライバシーポリシー</a></div>
+  </div><div class="shot"><img src="img/killthetasks_shot.jpg" alt="Kill the Tasksの看板を撃つ画面"></div></div>
+</section>
 
-  <footer>
-    お問い合わせ：<a href="mailto:zenchang007@gmail.com">zenchang007@gmail.com</a><br>
-    © 2026 Hiroki Kikuchi
-  </footer>
+<section class="app band" id="oshiclock" style="--bg:#ffc3d9;--ink:#3a1230;--btn:#c21f6a">
+  <div class="in"><div>
+    <div class="name"><img src="img/oshiclock.jpg" alt=""><div>OshiClock<small>iPhone・iPad／ライフスタイル</small></div></div>
+    <h2>推しが、時計になる。</h2>
+    <p class="txt">好きな写真で、ホーム画面の時計と「あと何日」のカウントダウンを作れます。アイドルも、アニメのキャラも、うちの子も。</p>
+    <div class="go"><a class="btn main" href="https://apps.apple.com/jp/app/id6822322045">App Storeで見る</a><a href="https://adrenaline-aniki.github.io/oshibattery/oshiclock/">サポート</a><a href="https://adrenaline-aniki.github.io/oshibattery/oshiclock/privacy.html">プライバシーポリシー</a></div>
+  </div><div class="shot"><img src="img/oshiclock_shot.jpg" alt="OshiClockのウィジェットを置いたホーム画面"></div></div>
+</section>
+
+<section class="app band wide" id="oshibattery" style="--bg:#d9ccff;--ink:#23124f;--btn:#5a2fd0">
+  <div class="in"><div>
+    <div class="name"><img src="img/oshibattery.png" alt=""><div>OshiBattery<small>Mac／ユーティリティ</small></div></div>
+    <h2>電池残量を、推しと一緒に。</h2>
+    <p class="txt">Magic KeyboardやMagic Mouseの電池残量を、推しの画像の上にいつも表示。少なくなったら通知でお知らせします。</p>
+    <div class="go"><a class="btn main" href="https://apps.apple.com/jp/app/id6816625257">Mac App Storeで見る</a><a href="https://adrenaline-aniki.github.io/oshibattery/">サポート</a><a href="https://adrenaline-aniki.github.io/oshibattery/privacy.html">プライバシーポリシー</a></div>
+  </div><div class="shot"><img src="img/oshibattery_shot.jpg" alt="OshiBatteryで電池残量を表示したMacの画面"></div></div>
+</section>
 </main>
+
+<footer class="band"><div class="in2">
+  <div>お問い合わせ<br><a href="mailto:zenchang007@gmail.com">zenchang007@gmail.com</a></div>
+  <div>© 2026 Hiroki Kikuchi</div>
+</div></footer>
+<script>
+{const b=document.getElementById('share'),url='https://adrenaline-aniki.github.io/';
+b.onclick=async()=>{
+  if(navigator.share){try{await navigator.share({title:document.title,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);b.textContent='リンクをコピーしました'}catch(e){b.textContent=url}
+  setTimeout(()=>b.textContent='この名刺を送る',2500)}}
+</script>
 </body>
 </html>
