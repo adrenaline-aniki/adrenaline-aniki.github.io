@@ -1,0 +1,5 @@
+body{margin:0;background:#22060d;color:#fff;font:16px/1.9 -apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif}
+main,header,footer{max-width:40em;margin:auto;padding:20px}header a{font-family:"Dela Gothic One",sans-serif;color:#ffd257;text-decoration:none;font-size:18px}
+h1{font:400 clamp(26px,6vw,38px)/1.35 "Dela Gothic One",sans-serif;margin:.4em 0}h2{font-size:21px;margin:2.2em 0 .4em;padding-top:.8em;border-top:1px solid #8c3b49}h3{font-size:17px;margin:1.6em 0 .2em;color:#ffd257}
+a{color:#ffd257}img,video{max-width:100%;border-radius:10px;display:block}li{margin:.35em 0}table{border-collapse:collapse;width:100%}td,th{border:1px solid #8c3b49;padding:.4em .7em;text-align:left}
+.play{display:inline-block;background:#ffd257;color:#3a0610;font-weight:700;text-decoration:none;padding:.6em 1.6em;border-radius:12px;margin:1em 0}footer{border-top:1px solid #8c3b49;margin-top:3em;font-size:14px;display:flex;flex-wrap:wrap;gap:6px 20px}
