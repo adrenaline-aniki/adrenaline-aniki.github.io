@@ -57,7 +57,7 @@ let uttr = null; const say = (t, who = 'j', soft = false) => {
   } catch {}
 };
 try { speechSynthesis.getVoices(); } catch {}
-const prime = () => { try { const u = new SpeechSynthesisUtterance('あ'); u.volume = 0; speechSynthesis.speak(u); } catch {} };   // iPhoneは最初の1回をタップの中でしゃべらせておかないと声が出ない
+const prime = () => { try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch {} };   // iPhoneは最初の1回をタップの中でしゃべらせておかないと声が出ない
 const cube = (front, c) => { const o = ['R1', 'L1', 'R2', 'L2', 'SKULL', 'R1'].filter((f, i, l) => f !== front || l.indexOf(f) !== i); while (o.length < 5) o.push('L1');
   return `<div class="stage3d"><div class="cube ${c}">${[front, ...o.slice(0, 5)].map((f, i) => `<div class="face f${i} ${f === 'SKULL' ? 'sk' : ''}"><i>${FACE[f][0]}</i>${FACE[f][1]}</div>`).join('')}</div></div>`; };
 async function update() {
