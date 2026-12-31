@@ -8,7 +8,7 @@ const KIND = { pre: '予選', final: '決勝', single: '1試合勝負' };
 const API = location.hostname.endsWith('github.io') ? 'https://babanuki.hitsuji-2027.workers.dev' : location.origin;   // 画面はgithub.io、部屋の通信はCloudflare
 const BASE = location.origin + location.pathname.replace(/[^/]*$/, '');
 const home = qs.has('k'), W = (s) => home ? s : s.replaceAll('最弱王', 'ババ王');   // 一般公開版は「ババ王」。家で遊ぶときは ?k=1 を付けると「最弱王」
-const SUPPORT = '';   // 支援ページのURLを入れると、最初の画面と結果の画面にリンクが出る
+const SUPPORT = 'https://ofuse.me/02d80651';   // 支援ページのURLを入れると、最初の画面と結果の画面にリンクが出る
 const tv = qs.has('tv');   // テレビ・PC用の見るだけの画面
 let room = (qs.get('r') || '').toLowerCase(), ws, st = null, entered = false, dead = '', retry = 0, busy = false;
 let seen = null, seenOut = null, seenPhase = null;   // もう見せた演出
@@ -154,7 +154,7 @@ const RULE = `<details><summary>遊び方</summary><div class="stack"><p>本物�
 <p><b>ババを持っている人だけ</b>が、赤いボタンを1人1回押せます。押すとサイコロが振られ、出た目の方向へ全員が手札を丸ごと渡します。ドクロなら交換なしです。</p>
 <p>残り2人になると、ボタンは使えません。最後までババを持っていた人の負けです。</p><p>スマホはテーブルの下で持つと、誰が押したか分かりにくくなります。</p></div></details>`;
 
-const TIP = SUPPORT ? `<a href="${SUPPORT}" target="_blank" rel="noopener">作者を応援する</a>` : '';
+const TIP = SUPPORT && !home ? `<a class="tip" href="${SUPPORT}" target="_blank" rel="noopener">作者を応援する（カンパ）</a>` : '';
 const FOOT = `<p class="foot"><a href="${API}/howto.mp4" target="_blank">遊び方の動画</a>${TIP}<a href="privacy.html">プライバシー</a><a href="https://adrenaline-aniki.github.io/">作った人</a></p>`;
 function render(err = '') {
   const f = document.activeElement?.id; let h;

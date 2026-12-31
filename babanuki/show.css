@@ -60,3 +60,4 @@ html{background:#22060d}
 p,.sub,.pass{text-wrap:pretty;word-break:auto-phrase}
 body{height:auto;min-height:100%}#app:not(.wide){min-height:100dvh}body:not([class^=on-]) #app{min-height:0}
 #app:not(.wide) .list .grow{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+.foot .tip,#app:not(.wide) .foot .tip{flex-basis:100%;justify-content:center;box-sizing:border-box;min-height:48px;border:2px solid #e9b949;border-radius:12px;color:#ffe08a;font-weight:700;font-size:16px;text-decoration:none}
