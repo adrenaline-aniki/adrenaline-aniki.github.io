@@ -79,14 +79,19 @@ const pick = (l) => l[Math.floor(Math.random() * l.length)];
 // 選手紹介の二つ名。席順から決めるので、全員の画面で同じになる
 const ALIAS = ['ポーカーフェイスの魔術師', '笑顔の裏に何かある', '無言の勝負師', '運だけで生きてきた', '目が泳ぐ天才', '静かなる策士', '土壇場に強い', '今年いちばんの強運', '疑われやすい', 'まさかの大本命', '勝負の鬼'];
 const alias = (g, i) => ALIAS[([...g.seats.join('')].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7) + i) % ALIAS.length];
+let shown = '';
 let shuffles = 0;   // この試合で何回目のシャッフルか
 async function openShow(g) {
   shuffles = 0; Sound.bgm(0); Sound.play('open'); const fin = g.kind === 'final';
   show('curtain', `${JOKER}${T('ババ抜き', 'sm')}${T(fin ? '運命の決勝戦' : g.kind === 'pre' ? '最弱王 予選' : '最弱王決定戦', 'lg')}`); await wait(1300);
   say(fin ? 'ババ抜き最弱王、運命の決勝戦！' : g.kind === 'pre' ? 'ババ抜き最弱王、予選！' : 'ババ抜き、最弱王、決定戦！', 'n'); await wait(3100);
   const gap = g.seats.length > 5 ? 2300 : 2700;
-  const own = g.seats.indexOf(st.me); if (!wide() && own >= 0) show('intro', `<h2>あなたは「${alias(g, own)}」</h2>${T(`${own + 1}番`, 'xl')}`);
-  for (const [i, id] of g.seats.entries()) { if (mc()) Sound.play('stamp'); say(`${alias(g, i)}、${raw(id)}！`); if (wide()) show('intro', `<h2>エントリー ${i + 1}　${alias(g, i)}</h2>${T(raw(id), 'xl')}`); await wait(gap); }
+  const host = !!st.me && st.host === st.me, skipped = () => !st.game || st.game.skip;
+  for (const [i, id] of g.seats.entries()) {   // 声と同じ人を、全員の画面に出す
+    if (skipped()) break; const own = !wide() && id === st.me; if (mc()) Sound.play('stamp'); if (own) buzz(120); say(`${alias(g, i)}、${raw(id)}！`);
+    show(own ? 'intro own' : 'intro', `<h2>エントリー ${i + 1}</h2>${T(alias(g, i), 'sm')}${T(raw(id), 'xl')}${own ? '<p class="you">あなたです！</p>' : ''}${host ? '<button class="small skip" data-a="skip">紹介を飛ばす</button>' : ''}`);
+    for (let t = 0; t < gap && !skipped(); t += 100) await wait(100);
+  }
   Sound.play('hit'); say('さあ、ゲーム、スタートだー！'); show('curtain', T('スタート！', 'xl')); await wait(1900);
 }
 async function shuffleShow(x) {
@@ -109,7 +114,8 @@ async function endShow(g) {
   show('end', `<h2>最後にババを持っていたのは…</h2><div class="flip"><div class="flipin"><div class="back"></div><div class="front">${JOKER}</div></div></div>`); await wait(2700);
   Sound.play('flip'); fx.querySelector('.flipin')?.classList.add('open'); await wait(1500);
   Sound.play('king'); buzz(600); say(`${san(raw(g.loser))}だー！${pre ? '無念の、決勝進出！' : '最弱王、決定ー！'}`); show('end king', `<div class="beam gold"></div>${JOKER}${T(raw(g.loser), 'xl')}${T(pre ? '決勝進出…' : '最弱王 決定！', 'lg')}`); await wait(4200);
-  say(g.pressed?.length ? `そして、シャッフルを押していたのは、${g.pressed.map((id) => san(raw(id))).join('、')}！` : 'なんと、シャッフルは、誰も押していませんでした！');
+  const pr = g.pressed || []; Sound.play(pr.length ? 'alarm' : 'hit'); show('curtain reveal', `<h2>シャッフルを押していたのは…</h2>${pr.length ? pr.map((id) => T(raw(id), pr.length > 2 ? 'sm' : 'lg')).join('') : T('誰もいない！', 'lg')}`);
+  say(g.pressed?.length ? `そして、シャッフルを押していたのは、${g.pressed.map((id) => san(raw(id))).join('、')}！` : 'なんと、シャッフルは、誰も押していませんでした！'); await wait(3800);
 }
 // 試合中の実況。みんなが知っていることだけを使う。名指しは完全にランダムで、誰が押したか・ババの場所とは無関係（このPCも知らない）
 let talk = '', talkKey = '', talkN = 0, talkAt = 0; const recent = [];
@@ -136,10 +142,10 @@ function paintFx() {   // 演出のあと、手札を動かしている間の案
   const left = g.seats.filter((id) => !g.out.includes(id) && !x.ready.includes(id) && st.players.some((p) => p.id === id && p.on && !p.guest)).length;
   const guests = x.moves.filter(([a]) => st.players.find((p) => p.id === a)?.guest).map(([a, b]) => `<p>${san(nm(a))}の手札は ${san(nm(b))}へ</p>`).join('');
   if (wide()) return show('go', `<h1>手札を ${FACE[x.face][1][0]}へ ${FACE[x.face][1][2]}人分</h1>${board(x.moves)}` + (to && !ready ? '<button class="main" data-a="ready">交換した</button>' : `<h2>あと${left}人の確認待ち</h2>`)
-    + (host ? '<div class="row"><button class="small" data-a="force">全員終わったことにする</button><button class="small" data-a="cancel">押し間違いなので取り消す</button></div>' : ''));
-  show('go', (to ? `<div class="pass">自分の手札を全部<div class="who">${san(nm(to))}へ</div></div><div class="pass">新しい手札は<div class="who">${san(nm(from))}から</div></div>` : `<h1>手札を交換中</h1>`) + (host ? guests : '')
+    + (host ? '<div class="row"><button class="small" data-a="force">全員完了にする</button><button class="small" data-a="cancel">シャッフル取消</button></div>' : ''));
+  show('go', (to ? `<h1>${FACE[x.face][1][0]}へ ${FACE[x.face][1][2]}人分</h1><div class="pass">自分の手札を全部<div class="who">${san(nm(to))}へ</div></div><div class="pass">新しい手札は<div class="who">${san(nm(from))}から</div></div>` : `<h1>手札を交換中</h1>`) + (host ? guests : '')
     + (to && !ready ? '<button class="main" data-a="ready">交換した</button>' : `<h2>あと${left}人の確認待ち</h2>`)
-    + (host ? '<div class="row"><button class="small" data-a="force">全員終わったことにする</button><button class="small" data-a="cancel">押し間違いなので取り消す</button></div>' : ''));
+    + (host ? '<div class="row"><button class="small" data-a="force">全員完了にする</button><button class="small" data-a="cancel">シャッフル取消</button></div>' : ''));
 }
 
 function qr(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
@@ -155,10 +161,12 @@ function render(err = '') {
   if (dead) h = `<h1>入れません</h1><p>${esc(dead)}</p><button class="main" data-a="home">最初の画面へ</button>`;
   else if (tv && !entered) h = `<h1>みんなで見る画面</h1><p>この端末が進行役になり、実況とBGMを流します。パソコン、タブレット、スマホのどれでも使えます。</p><p>テーブルに置くだけで遊べます。テレビにつなぐと、もっと盛り上がります。遊ぶ人は、出てくるQRを自分のスマホで読んで参加します。</p><button class="main" data-a="tvnew">部屋を作る</button>${err ? `<p role="alert">${esc(err)}</p>` : ''}<p class="sub">もう部屋がある場合は、部屋コードを入れると画面だけ映せます。</p><input id="code" maxlength="6" autocomplete="off" autocapitalize="off" aria-label="部屋コード" placeholder="部屋コード（6文字）"><button data-a="tvgo">表示する</button>`;
   else if (!entered) h = `<h1>ババ抜き<br><b>シャッフルバトル</b></h1><p>${room ? '名前を入れて参加してください。' : '本物のトランプと、みんなのスマホで遊びます。'}</p>
-    <div class="stack"><label for="name"><h2>あなたの名前</h2></label><input id="name" maxlength="10" autocomplete="off" value="${esc(ui.name)}" placeholder="10文字まで"><button class="main" data-a="enter">${room ? '参加する' : '部屋を作る'}</button>${err ? `<p role="alert">${esc(err)}</p>` : ''}<p class="sub">音が出ます。音量を上げておいてください。</p></div>${room ? '' : '<button data-a="tvhome">みんなで見る画面を別に出す</button><p class="sub">使っていないパソコンやタブレットがあるときに。なければ、上の「部屋を作る」だけで遊べます。</p>'}${RULE}${FOOT}`;
+    <div class="stack"><label for="name"><h2>あなたの名前</h2></label><input id="name" maxlength="10" autocomplete="off" value="${esc(ui.name)}" placeholder="10文字まで"><button class="main" data-a="enter">${room ? '参加する' : '部屋を作る'}</button>${err ? `<p role="alert">${esc(err)}</p>` : ''}<p class="sub">音が出ます。音量を上げてください。iPhoneはマナーモードだと鳴らないことがあります。</p></div>${room ? '' : '<button data-a="tvhome">みんなで見る画面を別に出す</button><p class="sub">使っていないパソコンやタブレットがあるときに。なければ、上の「部屋を作る」だけで遊べます。</p>'}${RULE}${FOOT}`;
   else if (!st) h = '<h1>つないでいます…</h1>';
   else h = tv ? tvPage() : st.phase === 'lobby' ? lobby() : st.phase === 'play' ? play() : result();
-  app.className = st && wide() ? 'wide' : ''; app.innerHTML = W(h); document.body.className = st ? 'on-' + st.phase : ''; $('#intro').hidden = entered || tv || !!room || !!dead; if (f) document.getElementById(f)?.focus(); paintFx();
+  app.className = st && wide() ? 'wide' : ''; app.innerHTML = W(h); document.body.className = st ? 'on-' + st.phase : ''; $('#intro').hidden = entered || tv || !!room || !!dead; if (f) document.getElementById(f)?.focus();
+  const now = dead ? 'dead' : entered ? st?.phase || '' : 'top'; if (now !== shown) { shown = now; scrollTo(0, 0); }   // 場面が変わったら上から見せる（赤いボタンが隠れないように）
+  paintFx();
 }
 const takeover = () => st.hostOn ? '' : '<button data-a="takehost">進行役がいないので代わる</button>';
 const hist = () => st.history.length ? `<div><h2>歴代の最弱王</h2><ul class="list">${st.history.map((x) => `<li><span class="grow">${esc(x.name)}</span><span class="tag">${KIND[x.kind]}</span></li>`).reverse().join('')}</ul></div>` : '';
@@ -166,15 +174,15 @@ function lobby() {
   const host = st.host === st.me; ui.picks = ui.picks.filter((id) => st.players.some((p) => p.id === id));
   const tags = (p) => [p.id === st.host && '進行役', st.finals.includes(p.id) && '決勝進出', p.guest && 'スマホなし', !p.on && '切断中'].filter(Boolean).join('・');
   const li = st.players.map((p) => { const i = ui.picks.indexOf(p.id);
-    return host ? `<li><button class="num ${i >= 0 ? 'on' : ''}" style="padding:0;min-height:44px;width:44px;height:44px" data-a="pick" data-id="${p.id}" aria-label="${esc(p.name)}を席に入れる">${i >= 0 ? i + 1 : ''}</button><span class="grow ${p.on ? '' : 'off'}">${esc(p.name)}</span><span class="tag">${tags(p)}</span>${p.id === st.me ? '' : `<button class="small" data-a="kick" data-id="${p.id}">外す</button>`}</li>`
+    return host ? `<li class="pick" data-a="pick" data-id="${p.id}"><button class="num ${i >= 0 ? 'on' : ''}" style="padding:0;min-height:44px;width:44px;height:44px" data-a="pick" data-id="${p.id}" aria-label="${esc(p.name)}を席に入れる">${i >= 0 ? i + 1 : ''}</button><span class="grow ${p.on ? '' : 'off'}">${esc(p.name)}</span><span class="tag">${tags(p)}</span>${p.id === st.me ? '' : `<button class="small" data-a="kick" data-id="${p.id}">外す</button>`}</li>`
       : `<li><span class="grow ${p.on ? '' : 'off'}">${esc(p.name)}</span><span class="tag">${tags(p)}</span></li>`; }).join('');
-  return `<h1>参加者 ${st.players.length}人</h1><div class="qr">${qr(joinUrl())}</div><p class="sub center">カメラでQRを読むと参加できます</p>
-    ${host ? `<div><h2>席順に番号をつける</h2><p class="sub">自分など誰か1人から始めて、<b>左どなりの人へ順番に</b>丸をタップ（2〜8人）。</p></div>` : '<p>進行役が席順を決めて始めます。</p>'}
+  return `<h1>参加者 ${st.players.length}人</h1><div class="qr">${qr(joinUrl())}</div><p class="sub center">カメラでQRを読むと参加できます</p><button class="small" data-a="share">QRを読めない人にリンクを送る</button>
+    ${host ? `<div><h2>席順に番号をつける</h2><p class="sub">自分など誰か1人から始めて、<b>左どなりの人へ順番に</b>名前をタップ（2〜8人）。</p></div>` : '<p>進行役が席順を決めて始めます。</p>'}
     <ul class="list">${li}</ul>
     ${host ? `<div class="row"><input id="guest" class="grow" maxlength="10" autocomplete="off" placeholder="スマホがない人の名前" value="${esc(ui.draft)}"><button data-a="add">追加</button></div>
     <div class="seg">${Object.entries(KIND).map(([k, v]) => `<button data-a="kind" data-k="${k}" class="${ui.kind === k ? 'on' : ''}" aria-pressed="${ui.kind === k}">${v}</button>`).join('')}</div>
     <p class="sub">${{ single: '1試合で最弱王を決めます。', pre: '負けた人が決勝に進みます。組を替えて何試合でもできます。', final: '予選で負けた人だけで最弱王を決めます。負けると次回の決勝にもシードで入ります。' }[ui.kind]}</p>
-    <button class="main" data-a="start" ${ui.picks.length < 2 ? 'disabled' : ''}>${ui.picks.length}人で始める</button>` : takeover()}${MC()}${TVHELP()}${hist()}${RULE}`;
+    <div class="dock"><button class="main" data-a="start" ${ui.picks.length < 2 ? 'disabled' : ''}>${ui.picks.length < 2 ? '席順に名前をタップ' : `${ui.picks.length}人で始める`}</button></div>` : takeover()}${MC()}${TVHELP()}${hist()}${RULE}`;
 }
 // 席の輪（上から見た図）。左どなり＝時計回り
 function board(mv, boss) {
@@ -198,24 +206,24 @@ function tvLobby(tap) {
     <div class="stack grow"><h1>参加者 ${st.players.length}人</h1><p>誰か1人から始めて、<b>左どなりの人へ順番に</b>名前をタップ（2〜8人）</p><div class="chips">${st.players.map(chip).join('') || '<p class="sub">まだ誰もいません</p>'}</div>
     <div class="row"><input id="guest" class="grow" maxlength="10" autocomplete="off" placeholder="スマホがない人の名前" value="${esc(ui.draft)}"><button data-a="add">追加</button></div>
     <div class="seg">${Object.entries(KIND).map(([k, v]) => `<button data-a="kind" data-k="${k}" class="${ui.kind === k ? 'on' : ''}" aria-pressed="${ui.kind === k}">${v}</button>`).join('')}</div>
-    <button class="main" data-a="start" ${ui.picks.length < 2 ? 'disabled' : ''}>${ui.picks.length}人で始める</button>${st.history.length ? `<p class="sub">歴代の最弱王：${st.history.map((x) => esc(x.name)).reverse().join('、')}</p>` : ''}</div></div>`;
+    <button class="main" data-a="start" ${ui.picks.length < 2 ? 'disabled' : ''}>${ui.picks.length < 2 ? '席順に名前をタップ' : `${ui.picks.length}人で始める`}</button>${st.history.length ? `<p class="sub">歴代の最弱王：${st.history.map((x) => esc(x.name)).reverse().join('、')}</p>` : ''}</div></div>`;
 }
 function castPlay() {
   const g = st.game, host = st.host === st.me, inGame = g.seats.includes(st.me) && !g.out.includes(st.me), b = (id, t) => `<button class="small" data-a="out" data-id="${id}">${ui.out === id ? '本当にあがり？' : t}</button>`;
   return `<h2 class="center">${KIND[g.kind]}　残り${g.seats.length - g.out.length}人</h2>${board()}<div class="row bar">${inGame ? b(st.me, '自分があがり') : ''}<button class="small" data-a="cast">投影モードを終わる</button></div>
     ${host ? `<details><summary>進行役メニュー</summary><div class="row bar">${g.seats.filter((id) => id !== st.me && !g.out.includes(id)).map((id) => b(id, nm(id) + 'があがり')).join('')}<button class="small" data-a="undo" ${g.out.length ? '' : 'disabled'}>あがりを1つ戻す</button><button class="small" data-a="lobby">${ui.out === 'lobby' ? '本当に中止する？' : '試合を中止'}</button></div></details>` : takeover()}`;
 }
-const MC = () => st.host !== st.me ? '' : st.tv ? '<p class="sub">実況とBGMは、みんなで見る画面から流れます。</p>' : `<button class="small" data-a="mute" aria-pressed="${!ui.mute}">このスマホから実況とBGM：${ui.mute ? 'オフ' : 'オン'}</button>`;
+const MC = () => st.host !== st.me ? '' : st.tv ? '<p class="sub">実況とBGMは、みんなで見る画面から流れます。</p>' : `<button class="small" data-a="mute" aria-pressed="${!ui.mute}">このスマホから実況とBGM：${ui.mute ? 'オフ' : 'オン'}</button>${ui.mute || st.phase !== 'lobby' ? '' : '<button class="small" data-a="test">音を鳴らしてみる</button><p class="sub">聞こえないときは、マナーモードを切って音量を上げてください。</p>'}`;
 const TVHELP = () => `<details><summary>大きい画面に映す（なくても遊べます）</summary><div class="stack"><p><b>パソコンやタブレットがある場合（おすすめ）</b><br>${esc(BASE.replace(/^https?:\/\//, ''))}?tv を開き、部屋コード <b class="code">${room}</b> を入れます。そのまま置いても、テレビにつないでもOKです。</p>
   <p><b>このスマホの画面をテレビに映す場合</b><br>投影モードにすると、試合中はみんなに見えてよい画面だけになります。ババを持ったら<b>画面のどこかを長押し</b>してください。押しても画面は変わらないので、テレビからはバレません。使ったかどうかも表示されないので、自分で覚えておいてください。</p>
   <button data-a="cast" aria-pressed="${ui.cast}">${ui.cast ? '投影モード：オン' : '投影モード：オフ'}</button></div></details>`;
 function play() {
   if (ui.cast) return castPlay();
   const g = st.game, act = g.seats.filter((id) => !g.out.includes(id)), inGame = act.includes(st.me), host = st.host === st.me;
-  const why = g.used ? 'シャッフルは<br>使いました' : act.length < 3 ? '残り2人なので<br>使えません' : '';
-  const names = `<ul class="list">${g.seats.map((id) => { const o = g.out.indexOf(id); return `<li><span class="grow ${o >= 0 ? 'off' : ''}">${nm(id)}</span><span class="tag">${o >= 0 ? `${o + 1}番目にあがり` : ''}</span>${host && o < 0 && id !== st.me ? `<button class="small" data-a="out" data-id="${id}">${ui.out === id ? '本当にあがり？' : 'あがり'}</button>` : ''}</li>`; }).join('')}</ul>`;
+  const why = act.length < 3 ? '残り2人なので<br>使えません' : '';   // 使ったあとも赤いまま。色が変わると、となりの人に誰が押したかバレる
+  const names = `<ul class="list">${g.seats.map((id) => { const o = g.out.indexOf(id); return `<li><span class="grow ${o >= 0 ? 'off' : ''}">${nm(id)}</span><span class="tag">${o >= 0 ? `${o + 1}番目にあがり` : id === st.me ? 'あなた' : ''}</span>${host && o < 0 && id !== st.me ? `<button class="small" data-a="out" data-id="${id}">${ui.out === id ? '本当にあがり？' : 'あがり'}</button>` : ''}</li>`; }).join('')}</ul>`;
   return `<div class="row"><h2 class="grow">${KIND[g.kind]}</h2><span class="tag">残り${act.length}人</span></div>
-    ${inGame ? `<button class="hold" data-hold ${why ? 'disabled' : ''}>${why || '長押しで<br>シャッフル'}</button><p class="sub center">ババを持っているときだけ、1回押せます</p>
+    ${inGame ? `<button class="hold" ${g.used ? '' : 'data-hold'} ${why ? 'disabled' : ''}>${why || '長押しで<br>シャッフル'}</button><p class="sub center">${why ? '最後の1枚まで、顔に出さないで！' : g.used ? 'あなたは使用ずみ。もう押せません' : 'ババを持っている人だけ、1回押せます'}</p>
     <button class="${ui.out === st.me ? 'danger' : ''}" data-a="out" data-id="${st.me}">${ui.out === st.me ? 'もう一度タップで確定' : '手札がなくなった（あがり）'}</button>` : `<h1>${g.out.includes(st.me) ? 'あがりました！' : '観戦中'}</h1>`}
     ${host ? `<details open><summary>進行役メニュー</summary><div class="stack">${names}<div class="row"><button class="small" data-a="undo" ${g.out.length ? '' : 'disabled'}>あがりを1つ戻す</button><button class="small" data-a="lobby">${ui.out === 'lobby' ? '本当に中止する？' : '試合を中止'}</button></div>${MC()}</div></details>` : names + takeover()}`;
 }
@@ -255,10 +263,12 @@ document.addEventListener('click', async (e) => {
   else if (a === 'pick') { ui.picks = ui.picks.includes(id) ? ui.picks.filter((x) => x !== id) : ui.picks.length < 8 ? [...ui.picks, id] : ui.picks; render(); }
   else if (a === 'kind') { ui.kind = b.dataset.k; ui.picks = ui.kind === 'final' ? [...st.finals] : []; render(); }
   else if (a === 'add') { if (ui.draft.trim()) { send({ t: 'add', name: ui.draft }); ui.draft = ''; } }
+  else if (a === 'test') { Sound.play('hit'); say('音は、ばっちり出ています！'); }
+  else if (a === 'share') { const url = joinUrl(); try { if (navigator.share) await navigator.share({ title: 'ババ抜き シャッフルバトル', url }); else { await navigator.clipboard.writeText(url); b.textContent = 'リンクをコピーしました'; } } catch (e) { if (e.name !== 'AbortError') b.textContent = '送れませんでした。QRを使ってください'; } }
   else if (a === 'start') send({ t: 'start', kind: ui.kind, seats: ui.picks });
   else if (a === 'ready') send({ t: 'ready', n: st.game.shuffle.n });
   else if (a === 'out') { if (sure(id)) send({ t: 'out', id }); }
-  else if (a === 'lobby') { if (st.phase === 'result' || sure('lobby')) { ui.picks = tv ? [...st.game.seats] : []; send({ t: 'lobby' }); } }
+  else if (a === 'lobby') { if (st.phase === 'result' || sure('lobby')) { ui.picks = [...st.game.seats]; send({ t: 'lobby' }); } }
   else send({ t: a, id });
 });
 document.addEventListener('fullscreenchange', () => { if (tv && st?.phase === 'lobby') render(); });
