@@ -66,3 +66,13 @@ body{height:auto;min-height:100%}#app:not(.wide){min-height:100dvh}body:not([cla
 @media(orientation:landscape) and (max-height:700px){#fx.go .board{height:42vh}#fx.go{gap:8px;padding:8px}}
 .seat{font-size:calc(clamp(14px,2.8vw,38px)*var(--k,1));max-width:min(30%,13em)}@media(orientation:landscape){.seat{font-size:calc(clamp(13px,min(2.5vw,4.2vh),44px)*var(--k,1))}}
 .nb{display:inline-block}@media(orientation:portrait){#fx.go .board{height:min(48vh,110vw)}#fx.go{gap:14px;padding:16px}}
+
+/* 回る向き */
+.spin{width:1em;height:1em;flex:none}.spin.ccw{transform:scaleX(-1)}.spin.run{animation:cw 2.6s linear infinite}.spin.ccw.run{animation-name:ccw}@keyframes cw{to{transform:rotate(1turn)}}@keyframes ccw{from{transform:scaleX(-1)}to{transform:scaleX(-1) rotate(1turn)}}
+.turn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;align-items:center;gap:.15em;color:#ffe08a;font-size:clamp(13px,min(2.6vw,3.4vh),40px);line-height:1.25;white-space:nowrap;text-align:center}.turn .spin{font-size:3.2em}.turn b{font-weight:900;font-size:1.15em}.turn span{font-size:.8em;color:#fff;font-weight:700}
+.next{display:flex;align-items:center;gap:12px;background:#0b5d3b;border-radius:14px;padding:8px 14px;color:#fff}.next .spin{font-size:38px;color:#ffe08a}.next span{font-size:12px;font-weight:700;line-height:1.4;min-width:0}.next b{display:block;font-size:21px;line-height:1.25;font-weight:900;overflow-wrap:anywhere}
+.dir{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}.dir .spin{font-size:58px;color:#ffe08a}.dir small{display:block;font-size:.6em;color:#ffe08a}
+
+#fx.turnshow{background:radial-gradient(ellipse at 50% 45%,#2a6bd8,#0a1f52 75%)}
+.nextline{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:.5em;color:#fff;font-weight:700;font-size:clamp(18px,3vw,46px);line-height:1.5}.nextline .spin{font-size:2em;color:#ffe08a}.nextline b{color:#ffe08a}
+#fx .stop{background:#fff;color:#a10f1f;font-size:clamp(26px,5vw,70px);font-weight:900;line-height:1.3}#fx .stop small{display:block;font-size:.5em;color:#3a0610}

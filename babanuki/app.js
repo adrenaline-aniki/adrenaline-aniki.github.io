@@ -97,18 +97,25 @@ async function openShow(g) {
 }
 async function shuffleShow(x) {
   shuffles++; Sound.bgm(0); Sound.play('alarm'); buzz([200, 100, 200, 100, 400]);
-  say(shuffles === 1 ? 'シャッフルターイム！ついに、誰かが押したー！' : pick(['またまた、シャッフルターイム！', 'おおっと！ここで、シャッフルターイム！', `${shuffles}回目の、シャッフルターイム！`]));
-  show('alert', `<div class="beam"></div><div class="tape">SHUFFLE　シャッフル発動　SHUFFLE　シャッフル発動</div>${T('シャッフル', 'xl')}${T('タイム！', 'xl')}<h2>ボタンを押したのは誰だ!?</h2>`); await wait(2200);
+  say(shuffles === 1 ? '全員ストップ！シャッフルターイム！' : pick(['全員ストップ！またまた、シャッフルターイム！', `全員ストップ！${shuffles}回目の、シャッフルターイム！`]));
+  show('alert', `<div class="beam"></div><div class="tape">SHUFFLE　シャッフル発動　SHUFFLE　シャッフル発動</div>${T('シャッフル', 'xl')}${T('タイム！', 'xl')}<h2 class="stop">全員ストップ！<small>引きかけのカードは、元に戻す</small></h2>`); await wait(2800);
   Sound.play('roll'); show('curtain', cube(x.face, 'spin') + T('運命のサイコロ…', 'sm')); await wait(700); say('運命の、サイコロは！'); await wait(1800);
   const sk = x.face === 'SKULL', dir = FACE[x.face][1]; Sound.play(sk ? 'skull' : 'hit'); buzz(sk ? 600 : 200);
-  say(sk ? pick(['ドクロだー！交換なし！押した人は、今、真っ青だ！', 'なんと、ドクロ！交換なし！これは痛い！']) : `${dir[0]}へ、${dir[2]}人分！全員、手札を丸ごと、${dir[0]}へ渡せー！${shuffles === 1 ? '受け取ったら、スマホのボタンを押してくれ！' : ''}`);
-  show(sk ? 'skull' : 'curtain', cube(x.face, 'stop') + T(sk ? '交換なし！' : `${dir[0]}へ ${dir[2]}人分！`, 'lg')); await wait(sk ? 2700 : 2200);
+  say(sk ? pick(['ドクロだー！交換なし！押した人は、今、真っ青だ！', 'なんと、ドクロ！交換なし！これは痛い！']) : `${way(x.face)}に、${dir[0]}へ、${dir[2]}人分！全員、手札を丸ごと、${dir[0]}へ渡せー！${shuffles === 1 ? '受け取ったら、スマホのボタンを押してくれ！' : ''}`);
+  show(sk ? 'skull' : 'curtain', cube(x.face, 'stop') + T(sk ? '交換なし！' : `${dir[0]}へ ${dir[2]}人分！`, 'lg') + (sk ? '' : T(way(x.face), 'sm'))); await wait(sk ? 2200 : 2200); if (sk) await resumeView('手札はそのまま');
+}
+const nextTurn = (a, b) => `<h2>次の番</h2>${T(raw(a), 'xl')}<div class="nextline">${spin(false)}<span>左どなりの <b>${san(nm(b))}</b> から1枚引く</span></div>${a === st.me && !wide() ? '<p class="you">あなたの番です！</p>' : b === st.me && !wide() ? '<p class="you">あなたが引かれます</p>' : ''}`;
+async function resumeShow(t) { busy = true; await resumeView(t); busy = false; fx.hidden = true; update(); }
+async function resumeView(t) {   // シャッフルのあと、どこから再開するか
+  const g = st.game, me = !wide() && g.seats.includes(st.me) && !g.out.includes(st.me); show('turnshow', `<h2>${t}</h2>${T('再開！', 'xl')}<div class="nextline"><span><b>止まったときに番だった人</b>から<br>左どなりの人のカードを引く</span></div>${me ? `<p class="you">あなたが引く相手<br><span class="nb">${san(nm(prey(st.me)))}</span></p>` : ''}`); await wait(3600);
 }
 async function outShow(g, i) {
   const id = g.out[i], rest = g.seats.filter((s) => !g.out.slice(0, i + 1).includes(s)), n = san(raw(id));
   Sound.bgm(0); Sound.play('out'); buzz(80); say(rest.length === 2 ? `${n}、ぎりぎりで脱出ー！` : i === 0 ? `あがったー！${n}、堂々の、1番抜け！` : pick([`${n}、あがったー！残り、${rest.length}人！`, `ここで${n}が、脱出成功！残り、${rest.length}人！`]));
-  show('safe', `<div class="beam gold"></div><h2>${i + 1}番抜け</h2>${T(raw(id), 'xl')}${T('あがり！', 'sm')}`); await wait(2800);
-  if (rest.length === 2) { Sound.play('duel'); say(`一騎打ちだー！${raw(rest[0])}、対、${raw(rest[1])}！もう、シャッフルは使えない！`); show('duel', `<div class="vs">${T(raw(rest[0]), 'lg')}<b>VS</b>${T(raw(rest[1]), 'lg')}</div>${T('一騎打ち', 'sm')}<h2>シャッフルはもう使えない</h2>`); await wait(4200); }
+  show('safe', `<div class="beam gold"></div><h2>${i + 1}番抜け</h2>${T(raw(id), 'xl')}${T('あがり！', 'sm')}`); await wait(2600);
+  const k = g.seats.indexOf(id), ord = [...g.seats.slice(k + 1), ...g.seats.slice(0, k)].filter((s) => rest.includes(s)), [a, b] = ord;   // 引いた人があがっても、引かれた人があがっても、次の番は「あがった人の左どなりで残っている人」
+  if (rest.length > 2) { say(`次は、${san(raw(a))}の番！`); show('turnshow', nextTurn(a, b)); await wait(3200); }
+  if (rest.length === 2) { Sound.play('duel'); say(`一騎打ちだー！${raw(rest[0])}、対、${raw(rest[1])}！もう、シャッフルは使えない！`); show('duel', `<div class="vs">${T(raw(rest[0]), 'lg')}<b>VS</b>${T(raw(rest[1]), 'lg')}</div>${T('一騎打ち', 'sm')}<h2>シャッフルはもう使えない</h2><h2>次は ${nm(a)} の番</h2>`); await wait(4200); }
 }
 async function endShow(g) {
   const pre = g.kind === 'pre'; Sound.bgm(0); Sound.play('end'); say('最後に、ババを持っていたのは…', 'n');
@@ -138,7 +145,7 @@ function music() {
 }
 function paintFx() {   // 演出のあと、手札を動かしている間の案内
   if (busy) return; music(); const g = st?.game, x = g?.shuffle;
-  if (st?.phase !== 'play' || !x || x.done) { if (!fx.hidden && fx.className === 'go') { if (x && !x.cancelled) { Sound.play('done'); say(pick(['交換完了！さあ、ババはどこへ行った！', '交換完了！笑ったのは誰だ、泣いたのは誰だ！'])); } } fx.hidden = true; return; }
+  if (st?.phase !== 'play' || !x || x.done) { if (!fx.hidden && fx.className === 'go') { if (x && st.phase === 'play') { if (!x.cancelled) { Sound.play('done'); say('交換完了！止まったところから、再開だ！'); } resumeShow(x.cancelled ? '取り消しました。手札はそのまま' : '交換完了'); return; } } fx.hidden = true; return; }
   const to = x.moves.find((m) => m[0] === st.me)?.[1], from = x.moves.find((m) => m[1] === st.me)?.[0], ready = x.ready.includes(st.me), host = !!st.me && st.host === st.me;
   const left = g.seats.filter((id) => !g.out.includes(id) && !x.ready.includes(id) && st.players.some((p) => p.id === id && p.on && !p.guest)).length;
   const late = g.seats.filter((id) => !g.out.includes(id) && !x.ready.includes(id) && st.players.some((p) => p.id === id && p.on && !p.guest)).map((id) => `<span class="nb">${nm(id)}</span>`).join('、');   // まだ押していない人。押した人の秘密とは関係がない
@@ -146,15 +153,15 @@ function paintFx() {   // 演出のあと、手札を動かしている間の案
   const boss = host ? '<div class="row bar"><button class="small" data-a="force">待たずに進める</button><button class="small" data-a="cancel">押し間違いなので取り消す</button></div>' : '';
   const guests = x.moves.filter(([a]) => st.players.find((p) => p.id === a)?.guest).map(([a, b]) => `<p>${san(nm(a))}の手札は ${san(nm(b))}へ</p>`).join('');
   if (wide()) return show('go', `<h1>手札を ${FACE[x.face][1][0]}へ ${FACE[x.face][1][2]}人分</h1>${board(x.moves)}` + (to && !ready ? got : '<p class="how">新しい手札を受け取ったら、自分のスマホの<b>「受け取った！」</b>を押す</p>' + rest) + boss);
-  show('go', (to ? `<h1>${FACE[x.face][1][0]}へ ${FACE[x.face][1][2]}人分</h1>${ready ? done : `<div class="pass"><b class="step">1</b>自分の手札を全部渡す<div class="who">${san(nm(to))}へ</div></div><div class="pass"><b class="step">2</b>新しい手札を受け取る<div class="who">${san(nm(from))}から</div></div>`}` : `<h1>手札を交換中</h1>`) + (host ? guests : '')
+  show('go', (to ? `<h1 class="dir">${spin(x.face[0] === 'R', 'run')}<span>${FACE[x.face][1][0]}へ ${FACE[x.face][1][2]}人分<small>${way(x.face)}</small></span></h1>${ready ? done : `<div class="pass"><b class="step">1</b>自分の手札を全部渡す<div class="who">${san(nm(to))}へ</div></div><div class="pass"><b class="step">2</b>新しい手札を受け取る<div class="who">${san(nm(from))}から</div></div>`}` : `<h1>手札を交換中</h1>`) + (host ? guests : '')
     + (to && !ready ? `<div class="press"><b class="step">3</b>${got}</div>` : rest) + boss);
 }
 
 function qr(url) { const q = qrcode(0, 'M'); q.addData(url); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 const joinUrl = () => `${BASE}?r=${room}${home ? '&k=1' : ''}`;
-const RULE = `<details><summary>遊び方</summary><div class="stack"><p>本物のトランプでふつうにババ抜きをします。カードを配り、そろった札を捨ててから始めてください。</p>
+const RULE = `<details><summary>遊び方</summary><div class="stack"><p>本物のトランプでふつうにババ抜きをします。カードを配り、そろった札を捨ててから始めてください。<b>左どなりの人</b>から1枚引き、番は<b>時計回り</b>に進みます。</p>
 <p>赤いボタンは、<b>ババを持っていてもいなくても、誰でも1試合に1回だけ</b>押せます。押すとサイコロが振られ、出た目の方向へ全員が手札を丸ごと渡します。ドクロなら交換なしです。</p>
-<p>交換が終わったら「受け取った！」、手札がなくなったら「手札が0枚になった！」を押します。</p><p>残り2人になると、赤いボタンは使えません。最後までババを持っていた人の負けです。</p><p>スマホはテーブルの下で持つと、誰が押したか分かりにくくなります。</p></div></details>`;
+<p><b>シャッフルが出たら全員ストップ。</b>引きかけのカードは元に戻します。再開は、止まったときに番だった人からです。</p><p>交換が終わったら「受け取った！」、手札がなくなったら「手札が0枚になった！」を押します。</p><p>残り2人になると、赤いボタンは使えません。最後までババを持っていた人の負けです。</p><p>スマホはテーブルの下で持つと、誰が押したか分かりにくくなります。</p></div></details>`;
 
 const TIP = SUPPORT && !home ? `<a class="tip" href="${SUPPORT}" target="_blank" rel="noopener">作者を応援する（カンパ）</a>` : '';
 const FOOT = `<p class="foot"><a href="${API}/howto.mp4" target="_blank">遊び方の動画</a>${TIP}<a href="privacy.html">プライバシー</a><a href="https://adrenaline-aniki.github.io/">作った人</a></p>`;
@@ -187,11 +194,15 @@ function lobby() {
     <p class="sub">${{ single: '1試合で最弱王を決めます。', pre: '負けた人が決勝に進みます。組を替えて何試合でもできます。', final: '予選で負けた人だけで最弱王を決めます。負けると次回の決勝にもシードで入ります。' }[ui.kind]}</p>
     <div class="dock"><button class="main" data-a="start" ${ui.picks.length < 2 ? 'disabled' : ''}>${ui.picks.length < 2 ? '席順に名前をタップ' : `${ui.picks.length}人で始める`}</button></div>` : takeover()}${MC()}${TVHELP()}${hist()}${RULE}`;
 }
+// 回る向き。上から見て、左どなりへ＝時計回り
+const way = (face) => face[0] === 'L' ? '時計回り' : '反時計回り';
+const spin = (ccw, c = '') => `<svg class="spin ${ccw ? 'ccw' : ''} ${c}" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="11"><path d="M14 50A36 36 0 0 1 73 22"/><path d="M86 50A36 36 0 0 1 27 78"/></g><path fill="currentColor" d="M64 5L93 33L58 40ZM36 95L7 67L42 60Z"/></svg>`;
+const prey = (id) => { const g = st.game, a = g.seats.filter((x) => !g.out.includes(x)); return a[(a.indexOf(id) + 1) % a.length]; };   // 引く相手＝左どなりで残っている人
 // 席の輪（上から見た図）。左どなり＝時計回り
 function board(mv, boss) {
   const g = st.game, n = g.seats.length, at = (id) => { const t = 2 * Math.PI * g.seats.indexOf(id) / n; return [50 - 38 * Math.sin(t), 50 + 40 * Math.cos(t)]; };
   const len = Math.max(...g.seats.map((id) => raw(id).length)), k = n > 5 ? Math.min(1, 6.5 / len) : Math.min(1, 9 / len);   // 人数が多くて名前が長いときは、札が重ならないように縮める
-  return `<div class="board" style="--k:${k.toFixed(2)}">${(mv || []).map(([a, b]) => { const [x, y] = at(a), [u, v] = at(b); return `<i class="card" style="--x:${x}%;--y:${y}%;--u:${u}%;--v:${v}%"></i>`; }).join('')}${g.seats.map((id) => { const [x, y] = at(id), o = g.out.indexOf(id), to = mv?.find((m) => m[0] === id)?.[1];
+  return `<div class="board" style="--k:${k.toFixed(2)}"><div class="turn">${mv ? `${spin(g.shuffle.face[0] === 'R', 'run')}<b>${way(g.shuffle.face)}</b>` : `${spin(false)}<b>番は時計回り</b><span>左どなりの人から引く</span>`}</div>${(mv || []).map(([a, b]) => { const [x, y] = at(a), [u, v] = at(b); return `<i class="card" style="--x:${x}%;--y:${y}%;--u:${u}%;--v:${v}%"></i>`; }).join('')}${g.seats.map((id) => { const [x, y] = at(id), o = g.out.indexOf(id), to = mv?.find((m) => m[0] === id)?.[1];
     const tag = boss && o < 0 ? 'button' : 'div';
     return `<${tag} class="seat ${o >= 0 ? 'gone' : ''}" style="left:${x}%;top:${y}%" ${tag === 'button' ? `data-a="ask" data-id="${id}"` : ''}>${nm(id)}${mv && g.shuffle.ready.includes(id) ? '<i class="tick">✓</i>' : ''}${o >= 0 ? `<small>${o + 1}番目にあがり</small>` : to ? `<small>→ ${nm(to)}</small>` : ''}</${tag}>`; }).join('')}</div>`;
 }
@@ -228,7 +239,7 @@ function play() {
   const why = act.length < 3 ? '残り2人なので<br>使えません' : '';   // 使ったあとも赤いまま。色が変わると、となりの人に誰が押したかバレる
   const names = `<ul class="list">${g.seats.map((id) => { const o = g.out.indexOf(id); return `<li><span class="grow ${o >= 0 ? 'off' : ''}">${nm(id)}</span><span class="tag">${o >= 0 ? `${o + 1}番目にあがり` : id === st.me ? 'あなた' : ''}</span>${host && o < 0 && id !== st.me ? `<button class="small" data-a="ask" data-id="${id}">あがり</button>` : ''}</li>`; }).join('')}</ul>`;
   return `<div class="row"><h2 class="grow">${KIND[g.kind]}</h2><span class="tag">残り${act.length}人</span></div>
-    ${inGame ? `<button class="hold" ${g.used ? '' : 'data-hold'} ${why ? 'disabled' : ''}>${why || '長押しで<br>シャッフル'}</button><p class="sub center">${why ? '最後の1枚まで、顔に出さないで！' : g.used ? 'あなたは使用ずみ。もう押せません' : '誰でも、1試合に1回だけ押せます'}</p>
+    ${inGame ? `<div class="next">${spin(false)}<span>あなたが引く相手（左どなり・時計回り）<b>${san(nm(prey(st.me)))}</b></span></div><button class="hold" ${g.used ? '' : 'data-hold'} ${why ? 'disabled' : ''}>${why || '長押しで<br>シャッフル'}</button><p class="sub center">${why ? '最後の1枚まで、顔に出さないで！' : g.used ? 'あなたは使用ずみ。もう押せません' : '誰でも、1試合に1回だけ押せます'}</p>
     <button class="outbtn" data-a="ask" data-id="${st.me}">手札が0枚になった！<small>あがったら、ここを押す</small></button>` : `<h1>${g.out.includes(st.me) ? 'あがりました！' : '観戦中'}</h1>`}
     ${host ? `<details open><summary>進行役メニュー</summary><div class="stack">${names}<div class="row"><button class="small" data-a="undo" ${g.out.length ? '' : 'disabled'}>あがりを1つ戻す</button><button class="small" data-a="lobby">${ui.out === 'lobby' ? '本当に中止する？' : '試合を中止'}</button></div>${MC()}</div></details>` : names + takeover()}`;
 }
