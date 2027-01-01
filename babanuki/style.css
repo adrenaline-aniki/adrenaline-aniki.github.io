@@ -46,3 +46,16 @@ details{border-top:1px solid var(--line);padding-top:12px}summary{font-weight:70
 .chips{display:flex;flex-wrap:wrap;gap:10px}.chip{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden}.chip.on{border-color:var(--gold)}.chip button{border:0;background:none;border-radius:0;display:flex;align-items:center;gap:10px;font-size:clamp(16px,1.9vw,28px)}.chip small{font-size:.6em;color:var(--gold)}.chip .x{padding:0 14px;color:var(--sub);border-left:1px solid var(--line)}
 button.seat{border:0;min-height:0;cursor:pointer}
 @media(orientation:portrait){.cols{flex-direction:column}.cols .grow{width:100%}}
+
+/* 番号の丸。丸を文字の大きさに合わせ、行の高さではみ出して下へずれないようにする。数字は上下の余白が均等な書体で */
+.num{line-height:1;place-content:center;font-family:Arial,"Helvetica Neue",sans-serif;font-size:17px}.chip .num{font-size:.95em;width:1.75em;height:1.75em}
+/* 今やること・押せたこと */
+.joined{background:#0a7a52;color:#fff;border-radius:14px;padding:14px 16px;text-align:center;font-weight:700;font-size:15px;line-height:1.6}.joined b{display:block;font-size:22px}
+.outbtn{background:#fff;color:#8f0e1c;border:3px solid var(--gold);font-size:20px;font-weight:900;padding:14px 16px;line-height:1.3}.outbtn small{display:block;font-size:13px;font-weight:700;color:#5a3a3f;margin-top:2px}
+.step{display:inline-grid;place-content:center;width:1.7em;height:1.7em;border-radius:50%;background:#0a3d28;color:#fff;font:900 16px/1 Arial,sans-serif;margin-right:8px;vertical-align:middle}
+.press{display:flex;align-items:center;width:100%;max-width:420px}.press .step{background:var(--gold);color:#2b1d00;flex:none}.press .main{flex:1}
+#fx .got{font-size:24px;min-height:72px;animation:nudge 1.1s 6s ease-in-out infinite}@keyframes nudge{50%{transform:scale(1.05);box-shadow:0 0 0 8px #ffc53d66}}
+.okmark{position:relative;z-index:2;font-size:clamp(48px,16vw,84px);font-weight:900;color:#fff;line-height:1.1}
+.how{position:relative;z-index:2;text-align:center;font-size:clamp(14px,1.9vw,30px);line-height:1.5}.how b{color:var(--gold)}
+.tick{position:absolute;right:-.55em;top:-.55em;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-content:center;background:#0fae6e;color:#fff;border:2px solid #fff;font:900 .8em/1 Arial,sans-serif}
+.askbg{position:fixed;inset:0;z-index:15;background:#000b;display:grid;place-items:center;padding:20px}.ask{background:#22060d;border:3px solid var(--gold);border-radius:20px;padding:24px 20px;width:min(100%,460px);display:flex;flex-direction:column;gap:14px;text-align:center}.ask h1{font-size:25px;overflow-wrap:anywhere}.ask .main{font-size:22px;min-height:68px}
